@@ -20,6 +20,12 @@ GET /admin/settings/sso   →   route name: config-sso.admin
 <livewire:config-sso.admin />
 ```
 
+## Adding a provider
+
+Choose the provider, copy the callback URL into its OAuth settings, and paste back the Client ID and
+Secret. The name and logo come from the driver. **Advanced** shows what can be overridden: name, button
+label, logo URL, redirect URL, sort order and whether the logo shows on login.
+
 ## Authorization
 
 Before loading, the component checks `config('config-sso.gate')` (default `admin.manage.sso`). Define

@@ -52,3 +52,24 @@ it('merges extra classes onto the wrapper', function () {
 it('renders nothing when no provider matches', function () {
     expect(trim(Blade::render('<x-sso provider="nope" />')))->toBe('');
 });
+
+it('shows the logo of every shipped driver, and the OAuth one for any other', function () {
+    foreach (array_keys(config('config-sso.drivers')) as $driver) {
+        expect(view()->exists("config-sso::icons.{$driver}"))->toBeTrue($driver);
+    }
+
+    SsoProvider::create(['name' => 'Okta', 'driver' => 'okta', 'client_id' => 'c', 'client_secret' => 's', 'is_active' => true]);
+
+    expect(Blade::render('<x-sso provider="github" />'))->toContain(trim(view('config-sso::icons.github')->render()))
+        ->and(Blade::render('<x-sso provider="okta" />'))->toContain(trim(view('config-sso::icons.oauth')->render()));
+});
+
+it('prefers a custom logo and hides the logo when asked', function () {
+    $github = SsoProvider::where('driver', 'github')->sole();
+
+    $github->update(['icon' => '/logo.svg']);
+    expect(Blade::render('<x-sso provider="github" />'))->toContain('src="/logo.svg"')->not->toContain('<svg');
+
+    $github->update(['show_logo' => false]);
+    expect(Blade::render('<x-sso provider="github" />'))->not->toContain('<img')->not->toContain('<svg');
+});

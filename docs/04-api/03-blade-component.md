@@ -23,6 +23,13 @@ on a public login page that may not load Flux.
 
 When no provider matches, the component renders nothing.
 
+## Logos
+
+Each button shows the driver's own logo from `config-sso::icons.{driver}`. A driver without one gets the
+generic `config-sso::icons.oauth`. Set the provider's `icon` to a URL or a path starting with `/` to use
+your own, or turn `show_logo` off. To add a logo for a custom driver, create
+`resources/views/vendor/config-sso/icons/{driver}.blade.php`.
+
 ## The tag name
 
 The tag is registered from `config('config-sso.component')` (default `sso`). Change it to avoid a
