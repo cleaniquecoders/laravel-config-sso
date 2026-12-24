@@ -2,6 +2,22 @@
 
 All notable changes to `laravel-config-sso` will be documented in this file.
 
+## 1.2.0 - 2026-12-24
+
+### Added
+
+- **Shorter provider form:** choose the provider and paste its Client ID and Secret. The name comes from the driver, and the callback URL is shown ready to copy.
+- **Built-in logos** for Google, GitHub, GitLab, Bitbucket, Keycloak and Azure on the login buttons. Any other driver gets a generic one.
+
+### Changed
+
+- Name, button label, logo URL, redirect URL, sort order and show logo are under **Advanced**.
+- Existing providers without a logo URL now show the driver's logo. Turn off *Show logo on login* to hide it.
+
+No migration or config change. If you published the views, publish them again to get the new form.
+
+**Full Changelog:** https://github.com/cleaniquecoders/laravel-config-sso/compare/1.1.0...1.2.0
+
 ## 1.1.0 - 2026-10-24
 
 ### Security
@@ -22,7 +38,7 @@ All notable changes to `laravel-config-sso` will be documented in this file.
 
 ### Fixes
 
-- **Admin UI icons:** the Livewire + Flux admin screen used Lucide icon names (`ellipsis`, `trash-2`, `eye-off`), which Flux (Heroicons) can't resolve — `/admin/settings/sso` threw *"Flux component [icon.ellipsis] does not exist"*. Switched to the Heroicon equivalents (`ellipsis-horizontal`, `trash`, `eye-slash`).
+- **Admin UI icons:** the Livewire + Flux admin screen used Lucide icon names (`ellipsis`, `trash-2`, `eye-off`), which Flux (Heroicons) can't resolve — `/admin/settings/sso` threw *"Flux component \[icon.ellipsis\] does not exist"*. Switched to the Heroicon equivalents (`ellipsis-horizontal`, `trash`, `eye-slash`).
 
 ### Tooling & docs
 
