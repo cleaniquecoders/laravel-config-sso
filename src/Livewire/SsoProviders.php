@@ -38,6 +38,8 @@ class SsoProviders extends Component
     /** @var array<string, string> Driver-specific config values keyed by field name. */
     public array $driverConfig = [];
 
+    public bool $showAdvanced = false;
+
     public bool $showDeleteModal = false;
 
     public ?string $deletingId = null;
@@ -64,8 +66,9 @@ class SsoProviders extends Component
 
         $this->editingId = $provider->uuid;
         $this->isEditing = true;
-        $this->name = $provider->name;
         $this->driver = $provider->driver;
+        // Blank means "use the driver's name", so it follows a change of driver.
+        $this->name = $provider->name === $this->driverLabel() ? '' : $provider->name;
         $this->client_id = $provider->client_id;
         $this->client_secret = '';
         $this->redirect_url = $provider->redirect_url ?? '';
@@ -86,7 +89,7 @@ class SsoProviders extends Component
         $config = $this->buildConfig();
 
         $data = [
-            'name' => $this->name,
+            'name' => trim($this->name) ?: $this->driverLabel(),
             'driver' => $this->driver,
             'client_id' => $this->client_id,
             'redirect_url' => $this->redirect_url ?: null,
@@ -167,7 +170,7 @@ class SsoProviders extends Component
         $drivers = implode(',', array_keys((array) config('config-sso.drivers', [])));
 
         $rules = [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['nullable', 'string', 'max:255'],
             'driver' => ['required', 'string', 'in:'.$drivers],
             'client_id' => ['required', 'string', 'max:255'],
             'client_secret' => [$this->isEditing ? 'nullable' : 'required', 'string'],
@@ -182,6 +185,11 @@ class SsoProviders extends Component
         }
 
         return $rules;
+    }
+
+    public function driverLabel(): string
+    {
+        return config("config-sso.drivers.{$this->driver}.label") ?? ucfirst($this->driver);
     }
 
     /**
@@ -219,7 +227,7 @@ class SsoProviders extends Component
         $this->reset([
             'editingId', 'name', 'driver', 'client_id', 'client_secret',
             'redirect_url', 'icon', 'show_logo', 'button_label', 'sort_order',
-            'is_active', 'driverConfig',
+            'is_active', 'driverConfig', 'showAdvanced',
         ]);
         $this->show_logo = true;
         $this->resetValidation();

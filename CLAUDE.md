@@ -60,8 +60,8 @@ This package was extracted from an app. Keep it app-agnostic:
    package's own `HasUuid` trait.
 2. **No hardcoded `App\Models\User`** — resolve via `config('config-sso.user_model')`.
 3. **No media-library coupling** — the original app uploaded provider logos via Spatie Media
-   Library + `laravel-media-secure`. The package drops that; it uses a plain `icon` string
-   (icon name or logo URL) + `show_logo`/`button_label`. Do **not** add a media dependency.
+   Library + `laravel-media-secure`. The package drops that; it uses the driver's logo in
+   `resources/views/icons`, or a plain `icon` string (logo URL) + `show_logo`/`button_label`. Do **not** add a media dependency.
 4. **Authorization** goes through `config('config-sso.gate')`, never a hardcoded gate string.
 5. **Extra Socialite drivers are optional** — Keycloak/Azure listeners are registered only
    when their `socialiteproviders/*` class exists (`class_exists`). Core drivers

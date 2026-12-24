@@ -25,7 +25,7 @@ it('creates a provider through the livewire component', function () {
 it('validates required fields', function () {
     Livewire::test(SsoProviders::class)
         ->call('save')
-        ->assertHasErrors(['name', 'driver', 'client_id', 'client_secret']);
+        ->assertHasErrors(['driver', 'client_id', 'client_secret']);
 });
 
 it('requires the driver-specific config fields to be present in the form', function () {
@@ -33,7 +33,44 @@ it('requires the driver-specific config fields to be present in the form', funct
         ->set('driver', 'keycloak')
         ->assertSet('driver', 'keycloak')
         ->call('save')
-        ->assertHasErrors(['name', 'client_id']);
+        ->assertHasErrors(['client_id']);
+});
+
+it('needs only a driver, client id and secret, and names the provider after its driver', function () {
+    Livewire::test(SsoProviders::class)
+        ->set('driver', 'google')
+        ->assertSee('Callback URL')
+        ->assertDontSee('Sort Order')
+        ->set('client_id', 'client-id')
+        ->set('client_secret', 'client-secret')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(SsoProvider::sole())->name->toBe('Google')->show_logo->toBeTrue();
+});
+
+it('renames a default-named provider when its driver changes, and keeps a custom name', function (string $name, string $expected) {
+    $provider = SsoProvider::create(['name' => $name, 'driver' => 'google', 'client_id' => 'c', 'client_secret' => 's']);
+
+    Livewire::test(SsoProviders::class)
+        ->call('openEditModal', $provider->uuid)
+        ->set('driver', 'github')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($provider->fresh())->name->toBe($expected)->client_secret->toBe('s');
+})->with([['Google', 'GitHub'], ['Company Login', 'Company Login']]);
+
+it('shows the advanced fields when switched on or when one has an error', function () {
+    Livewire::test(SsoProviders::class)
+        ->set('showAdvanced', true)
+        ->assertSee('Sort Order')
+        ->set('showAdvanced', false)
+        ->assertDontSee('Sort Order')
+        ->set('redirect_url', 'not a url')
+        ->call('save')
+        ->assertHasErrors('redirect_url')
+        ->assertSee('Sort Order');
 });
 
 it('toggles a provider active state', function () {

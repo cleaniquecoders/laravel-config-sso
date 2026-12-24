@@ -81,18 +81,26 @@
         <form wire:submit="save" class="space-y-6">
             <div>
                 <flux:heading size="lg">{{ $isEditing ? 'Edit' : 'Add' }} SSO Provider</flux:heading>
-                <flux:text class="mt-1">Configure the OAuth/OIDC credentials for this provider.</flux:text>
+                <flux:text class="mt-1">Choose the provider and paste its Client ID and Secret. The name and logo are filled in for you.</flux:text>
             </div>
 
+            <flux:select wire:model.live="driver" label="Provider" placeholder="Choose a provider…">
+                @foreach ($driverOptions as $value => $label)
+                    <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
+                @endforeach
+            </flux:select>
+
+            @if ($driver !== '' && Route::has('sso.callback'))
+                <flux:input
+                    :value="$redirect_url ?: route('sso.callback', $driver)"
+                    label="Callback URL"
+                    description="Copy this into the provider's OAuth settings to get the Client ID and Secret."
+                    readonly
+                    copyable
+                />
+            @endif
+
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <flux:input wire:model="name" label="Name" placeholder="Company Google" />
-
-                <flux:select wire:model.live="driver" label="Driver" placeholder="Choose a driver…">
-                    @foreach ($driverOptions as $value => $label)
-                        <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-
                 <flux:input wire:model="client_id" label="Client ID" />
 
                 <flux:input
@@ -101,32 +109,36 @@
                     label="Client Secret"
                     :placeholder="$isEditing ? 'Leave blank to keep current' : ''"
                 />
-            </div>
 
-            @if ($this->driverFields())
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    @foreach ($this->driverFields() as $field)
-                        <flux:input
-                            wire:model="driverConfig.{{ $field }}"
-                            label="{{ ucwords(str_replace('_', ' ', $field)) }}"
-                        />
-                    @endforeach
-                </div>
-            @endif
-
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <flux:input wire:model="redirect_url" label="Redirect URL" badge="Optional"
-                    placeholder="Auto-generated from sso.callback" />
-                <flux:input wire:model="button_label" label="Button Label" badge="Optional" />
-                <flux:input wire:model="icon" label="Icon" badge="Optional"
-                    placeholder="Icon name or logo URL" />
-                <flux:input wire:model="sort_order" type="number" label="Sort Order" />
+                @foreach ($this->driverFields() as $field)
+                    <flux:input
+                        wire:key="field-{{ $driver }}-{{ $field }}"
+                        wire:model="driverConfig.{{ $field }}"
+                        label="{{ ucwords(str_replace('_', ' ', $field)) }}"
+                    />
+                @endforeach
             </div>
 
             <div class="flex flex-wrap items-center gap-6">
                 <flux:switch wire:model="is_active" label="Active" />
-                <flux:switch wire:model="show_logo" label="Show logo on login" />
+                <flux:switch wire:model.live="showAdvanced" label="Advanced" />
             </div>
+
+            {{-- Stays open while one of its fields has an error, or the error would be hidden. --}}
+            @if ($showAdvanced || $errors->hasAny(['name', 'button_label', 'icon', 'redirect_url', 'sort_order']))
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <flux:input wire:model="name" label="Name" badge="Optional"
+                        :placeholder="$driver !== '' ? $this->driverLabel() : ''" />
+                    <flux:input wire:model="button_label" label="Button Label" badge="Optional"
+                        :placeholder="$driver !== '' ? 'Continue with '.($name ?: $this->driverLabel()) : ''" />
+                    <flux:input wire:model="icon" label="Logo URL" badge="Optional"
+                        placeholder="The provider's own logo" />
+                    <flux:input wire:model="redirect_url" label="Redirect URL" badge="Optional"
+                        placeholder="The callback URL above" />
+                    <flux:input wire:model="sort_order" type="number" label="Sort Order" />
+                </div>
+                <flux:switch wire:model="show_logo" label="Show logo on login" />
+            @endif
 
             <div class="flex justify-end gap-2">
                 <flux:button variant="ghost" wire:click="closeModal" class="cursor-pointer">Cancel</flux:button>
